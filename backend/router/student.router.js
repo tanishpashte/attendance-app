@@ -49,6 +49,20 @@ router.get("/:id", async (req, res) => {
     }
 });
 
+// Edit student with id
+router.patch("/:id", async (req, res) => {
+    try {
+        const body = req.body;
+        const student = await Student.findByIdAndUpdate(req.params.id, body);
+        if (!student)
+            return res.status(404).json({ message: "Student not found" });
+
+        return res.status(200).json({ message: "Student information changed" });
+    } catch (error) {
+        return res.status(400).json({ message: "Invalid student ID" });
+    }
+});
+
 // Delete student with id
 router.delete("/:id", async (req, res) => {
     try {
