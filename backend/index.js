@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 
 const studentRouter = require("./router/student.router");
+const professorRouter = require('./router/professor.route')
 
 const PORT = 8000;
 
@@ -15,6 +16,7 @@ mongoose
 
 // Routes
 app.use("/api/students", studentRouter);
+app.use("/api/professors", professorRouter);
 
 app.get("/", (req, res) => {
     res.send("Home Page");
