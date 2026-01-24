@@ -32,7 +32,7 @@ const studentSchema = new mongoose.Schema({
         type: Number,
         required: true,
     },
-});
+}, {timestamps: true});
 
 const Student = mongoose.model("student", studentSchema);
 
