@@ -1,4 +1,5 @@
 const Admin = require("../models/admin.model");
+const bcrypt = require("bcrypt");
 
 async function handleGetAllAdmins(req, res) {
     try {
@@ -22,18 +23,18 @@ async function handleGetAdminById(req, res) {
 }
 
 async function handleCreateAdmin(req, res) {
-    const admin = req.body;
-    if (!admin.email || !admin.firstName || !admin.college || !admin.role)
+    const { firstName, lastName, email, password, role, college } = req.body;
+    if (!email || !firstName || !college || !role || !password)
         return res.status(400).json({ message: "All fields are required" });
 
     try {
         const createdAdmin = await Admin.create({
-            firstName: admin.firstName,
-            lastName: admin.lastName,
-            email: admin.email,
-            department: admin.department,
-            role: admin.role,
-            college: admin.college,
+            firstName,
+            lastName,
+            email,
+            password,
+            role,
+            college,
         });
         return res.status(201).json(createdAdmin);
     } catch (error) {
@@ -44,11 +45,14 @@ async function handleCreateAdmin(req, res) {
 
 async function handleUpdateAdminById(req, res) {
     try {
-        const body = req.body;
-        const admin = await Admin.findByIdAndUpdate(req.params.id, body);
+        const admin = await Admin.findById(req.params.id);
         if (!admin) return res.status(404).json({ message: "Admin not found" });
 
-        return res.status(200).json({ message: "Admin's information changed" });
+        Object.assign(admin, req.body);
+        await admin.save();
+        return res
+            .status(200)
+            .json({ message: "Admin's information updated successfully" });
     } catch (error) {
         return res.status(400).json({ message: "Invalid Admin ID" });
     }
