@@ -1,13 +1,14 @@
 const express = require("express");
 const mongoose = require("mongoose");
+require("dotenv").config();
 
 const studentRouter = require("./router/student.router");
 const professorRouter = require("./router/professor.route");
 const taRouter = require("./router/teachingAssistant.router");
 const adminRouter = require("./router/admin.router");
+const authRouter = require("./router/auth.router");
 
 const PORT = 8000;
-
 const app = express();
 app.use(express.json());
 
@@ -21,6 +22,8 @@ app.use("/api/students", studentRouter);
 app.use("/api/professors", professorRouter);
 app.use("/api/teachingAssistants", taRouter);
 app.use("/api/admins", adminRouter);
+
+app.use("/auth", authRouter);
 
 app.get("/", (req, res) => {
     res.send("Home Page");
