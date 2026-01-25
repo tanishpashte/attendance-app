@@ -6,15 +6,19 @@ const {
     handleUpdateAdminById,
     handleDeleteAdminById,
 } = require("../controllers/admin.controller");
+const requireAuth = require("../middlewares/auth.middleware");
 
 const router = express.Router();
 
-router.route("/").get(handleGetAllAdmins).post(handleCreateAdmin);
+router
+    .route("/")
+    .get(requireAuth, handleGetAllAdmins)
+    .post(requireAuth, handleCreateAdmin);
 
 router
     .route("/:id")
-    .get(handleGetAdminById)
-    .patch(handleUpdateAdminById)
-    .delete(handleDeleteAdminById);
+    .get(requireAuth, handleGetAdminById)
+    .patch(requireAuth, handleUpdateAdminById)
+    .delete(requireAuth, handleDeleteAdminById);
 
 module.exports = router;
