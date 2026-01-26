@@ -1,5 +1,4 @@
 const Admin = require("../models/admin.model");
-const bcrypt = require("bcrypt");
 
 async function handleGetAllAdmins(req, res) {
     try {
@@ -44,11 +43,32 @@ async function handleCreateAdmin(req, res) {
 }
 
 async function handleUpdateAdminById(req, res) {
+    if ("role" in req.body) {
+        return res
+            .status(403)
+            .json({ message: "Role cannot be updated via this route" });
+    }
+
     try {
         const admin = await Admin.findById(req.params.id);
         if (!admin) return res.status(404).json({ message: "Admin not found" });
 
-        Object.assign(admin, req.body);
+        const allowedUpdates = [
+            "firstName",
+            "lastName",
+            "email",
+            "college",
+            "password",
+        ];
+
+        allowedUpdates.forEach((field) => {
+            if (req.body[field] !== undefined) {
+                admin[field] = req.body[field];
+            }else{
+                return res.status(400).json({ message: "Invalid field" });
+            }
+        });
+
         await admin.save();
         return res
             .status(200)
@@ -71,10 +91,33 @@ async function handleDeleteAdminById(req, res) {
     }
 }
 
+async function handleUpdateAdminRole(req, res) {
+    try {
+        const { role } = req.body;
+
+        if (!["ADMIN", "SUPER_ADMIN"].includes(role)) {
+            return res.status(400).json({ message: "Invalid role" });
+        }
+
+        const admin = await Admin.findById(req.params.id);
+        if (!admin) {
+            return res.status(404).json({ message: "Admin not found" });
+        }
+
+        admin.role = role;
+        await admin.save();
+
+        return res.status(200).json({ message: "Role updated successfully" });
+    } catch (error) {
+        return res.status(400).json({ message: "Invalid Admin ID" });
+    }
+}
+
 module.exports = {
     handleGetAllAdmins,
     handleGetAdminById,
     handleCreateAdmin,
     handleUpdateAdminById,
     handleDeleteAdminById,
+    handleUpdateAdminRole,
 };

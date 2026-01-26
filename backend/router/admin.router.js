@@ -5,6 +5,7 @@ const {
     handleCreateAdmin,
     handleUpdateAdminById,
     handleDeleteAdminById,
+    handleUpdateAdminRole,
 } = require("../controllers/admin.controller");
 const { requireAuth, requireRole } = require("../middlewares/auth.middleware");
 
@@ -24,5 +25,12 @@ router
         handleUpdateAdminById,
     )
     .delete(requireAuth, requireRole("SUPER_ADMIN"), handleDeleteAdminById);
+
+router.patch(
+    "/:id/role",
+    requireAuth,
+    requireRole("SUPER_ADMIN"),
+    handleUpdateAdminRole,
+);
 
 module.exports = router;
