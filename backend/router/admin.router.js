@@ -6,19 +6,23 @@ const {
     handleUpdateAdminById,
     handleDeleteAdminById,
 } = require("../controllers/admin.controller");
-const requireAuth = require("../middlewares/auth.middleware");
+const { requireAuth, requireRole } = require("../middlewares/auth.middleware");
 
 const router = express.Router();
 
 router
     .route("/")
-    .get(requireAuth, handleGetAllAdmins)
-    .post(requireAuth, handleCreateAdmin);
+    .get(requireAuth, requireRole("ADMIN", "SUPER_ADMIN"), handleGetAllAdmins)
+    .post(requireAuth, requireRole("SUPER_ADMIN"), handleCreateAdmin);
 
 router
     .route("/:id")
-    .get(requireAuth, handleGetAdminById)
-    .patch(requireAuth, handleUpdateAdminById)
-    .delete(requireAuth, handleDeleteAdminById);
+    .get(requireAuth, requireRole("ADMIN", "SUPER_ADMIN"), handleGetAdminById)
+    .patch(
+        requireAuth,
+        requireRole("ADMIN", "SUPER_ADMIN"),
+        handleUpdateAdminById,
+    )
+    .delete(requireAuth, requireRole("SUPER_ADMIN"), handleDeleteAdminById);
 
 module.exports = router;
