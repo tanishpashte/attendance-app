@@ -23,30 +23,25 @@ async function handleGetProfessorById(req, res) {
 }
 
 async function handleCreateProfessor(req, res) {
-    const professor = req.body;
-    if (
-        !professor.email ||
-        !professor.firstName ||
-        !professor.college ||
-        !professor.department ||
-        !professor.designation
-    )
-        return res.status(400).json({ message: "All fields are required" });
-
-    try {
-        const createdProfessor = await Professor.create({
-            firstName: professor.firstName,
-            lastName: professor.lastName,
-            email: professor.email,
-            department: professor.department,
-            designation: professor.designation,
-            college: professor.college,
-        });
-        return res.status(201).json(createdProfessor);
-    } catch (error) {
-        console.error("Error creating professor: ", error);
-        res.status(500).json({ message: "Server error" });
-    }
+    const { firstName, lastName, email, password, department, role, college } = req.body;
+        if (!email || !firstName || !college || !role || !password || !department)
+            return res.status(400).json({ message: "All fields are required" });
+    
+        try {
+            const createdProfessor = await Professor.create({
+                firstName,
+                lastName,
+                email,
+                password,
+                department,
+                role,
+                college,
+            });
+            return res.status(201).json(createdProfessor);
+        } catch (error) {
+            console.error("Error creating Professor: ", error);
+            res.status(500).json({ message: "Error creating Professor" });
+        }
 }
 
 async function handleUpdateProfessorById(req, res) {
